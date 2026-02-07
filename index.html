@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>কৃষি বাজার</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f5}
+header{background:#2e7d32;color:#fff;text-align:center;padding:18px}
+.container{
+  max-width:1000px;margin:auto;padding:15px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px
+}
+.product{
+  background:#fff;border-radius:10px;cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,.1);overflow:hidden;transition:.2s
+}
+.product:hover{transform:scale(1.02)}
+.product img{width:100%;height:200px;object-fit:cover}
+.product h3,.product p{text-align:center;margin:10px}
+
+#orderSection{
+  display:none;
+  max-width:750px;
+  margin:20px auto;
+  background:#fff;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,.1)
+}
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+  border-bottom:1px solid #ddd;
+  padding-bottom:8px
+}
+.qty{
+  display:flex;
+  align-items:center;
+  gap:10px
+}
+.qty button{
+  width:32px;height:32px;
+  border:none;border-radius:50%;
+  background:#2e7d32;
+  color:#fff;font-size:18px;
+  cursor:pointer
+}
+input,select{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  font-size:16px
+}
+.total-box{
+  margin-top:15px;
+  padding:12px;
+  background:#f1f8f4;
+  border-radius:8px
+}
+.total-box p{margin:6px 0;font-weight:bold}
+.submit{
+  width:100%;
+  padding:14px;
+  margin-top:15px;
+  font-size:18px;
+  border:none;
+  border-radius:8px;
+  background:#25d366;
+  color:#fff;
+  cursor:pointer
+}
+footer{text-align:center;font-size:14px;color:#666;padding:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌾 কৃষি বাজার</h1>
+<p>পণ্য নির্বাচন করুন</p>
+</header>
+
+<div class="container">
+
+<div class="product" onclick="addToCart('খাঁটি মধু',500)">
+<img src="https://i.top4top.io/p_3690gn4ia0.png">
+<h3>খাঁটি মধু</h3><p>৫০০ টাকা / কেজি</p>
+</div>
+
+<div class="product" onclick="addToCart('কামিজ',500)">
+<img src="https://l.top4top.io/p_3690kx1660.jpeg">
+<h3>কামিজ</h3><p>৫০০ টাকা</p>
+</div>
+
+<div class="product" onclick="addToCart('থ্রি-পিস',600)">
+<img src="https://e.top4top.io/p_3690xrajx0.jpeg">
+<h3>থ্রি-পিস</h3><p>৬০০ টাকা</p>
+</div>
+
+<div class="product" onclick="addToCart('শাড়ি',1100)">
+<img src="https://k.top4top.io/p_3690o5j310.jpeg">
+<h3>শাড়ি</h3><p>১১০০ টাকা</p>
+</div>
+
+<div class="product" onclick="addToCart('পারফিউম',500)">
+<img src="https://f.top4top.io/p_3690t3udi0.jpeg">
+<h3>পারফিউম</h3><p>৫০০ টাকা</p>
+</div>
+
+<div class="product" onclick="addToCart('স্নো',300)">
+<img src="https://l.top4top.io/p_3690lywlh0.jpg">
+<h3>স্নো</h3><p>৩০০ টাকা</p>
+</div>
+
+<div class="product" onclick="addToCart('সাবান',150)">
+<img src="https://h.top4top.io/p_3690io8m90.jpg">
+<h3>সাবান</h3><p>১৫০ টাকা</p>
+</div>
+
+</div>
+
+<div id="orderSection">
+<h3>🛒 অর্ডার কনফার্ম করুন</h3>
+
+<div id="cart"></div>
+
+<input id="name" placeholder="আপনার নাম">
+
+<input id="phone" placeholder="মোবাইল নাম্বার"
+       oninput="convertToEnglishNumber(this)">
+
+<input id="address" placeholder="ঠিকানা">
+
+<label>ডেলিভারি এলাকা</label>
+<select id="delivery" onchange="renderCart()">
+  <option value="80">ঢাকার মধ্যে (৮০ টাকা)</option>
+  <option value="100">ঢাকার বাইরে (১০০ টাকা)</option>
+</select>
+
+<div class="total-box">
+<p>পণ্যের মোট দাম: <span id="subtotal">0</span> টাকা</p>
+<p>ডেলিভারি চার্জ: <span id="dcharge">80</span> টাকা</p>
+<p>সর্বমোট: <span id="grand">0</span> টাকা</p>
+</div>
+
+<button class="submit" onclick="sendOrder()">WhatsApp এ অর্ডার পাঠান</button>
+</div>
+
+<footer>© 2026 কৃষি বাজার</footer>
+
+<script>
+let cart = {};
+
+// বাংলা সংখ্যা → ইংরেজি
+function convertToEnglishNumber(input){
+  const bn={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+  input.value = input.value.replace(/[০-৯]/g, d => bn[d]);
+}
+
+function addToCart(name,price){
+  if(cart[name]){
+    cart[name].qty++;
+  }else{
+    cart[name]={price:price,qty:1};
+  }
+  document.getElementById("orderSection").style.display="block";
+  renderCart();
+  document.getElementById("orderSection")
+    .scrollIntoView({behavior:"smooth"});
+}
+
+function changeQty(name,val){
+  cart[name].qty += val;
+  if(cart[name].qty<=0){
+    delete cart[name];
+  }
+  renderCart();
+}
+
+function renderCart(){
+  let cartHTML = "";
+  let subtotal = 0;
+
+  for(let p in cart){
+    subtotal += cart[p].qty * cart[p].price;
+    cartHTML += `
+      <div class="cart-item">
+        <div>${p} (${cart[p].price} টাকা)</div>
+        <div class="qty">
+          <button onclick="changeQty('${p}',-1)">−</button>
+          ${cart[p].qty}
+          <button onclick="changeQty('${p}',1)">+</button>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("cart").innerHTML = cartHTML;
+
+  let d = parseInt(document.getElementById("delivery").value);
+  document.getElementById("subtotal").innerText = subtotal;
+  document.getElementById("dcharge").innerText = d;
+  document.getElementById("grand").innerText = subtotal + d;
+}
+
+function sendOrder(){
+  let n = document.getElementById("name").value;
+  let ph = document.getElementById("phone").value;
+  let a = document.getElementById("address").value;
+
+  if(!n || !ph || !a || Object.keys(cart).length===0){
+    alert("সব তথ্য পূরণ করুন");
+    return;
+  }
+
+  let msg = "নতুন অর্ডার:%0A";
+  for(let p in cart){
+    msg += `${p} × ${cart[p].qty} = ${cart[p].qty*cart[p].price} টাকা%0A`;
+  }
+
+  msg += `%0Aসর্বমোট: ${document.getElementById("grand").innerText} টাকা`;
+  msg += `%0A%0Aনাম: ${n}%0Aমোবাইল: ${ph}%0Aঠিকানা: ${a}`;
+
+  window.open(
+    "https://wa.me/8801736311244?text="+msg,
+    "_blank"
+  );
+}
+</script>
+
+</body>
+</html>
